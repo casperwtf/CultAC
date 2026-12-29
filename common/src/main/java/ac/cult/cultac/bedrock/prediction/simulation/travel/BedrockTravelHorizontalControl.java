@@ -20,7 +20,8 @@ public final class BedrockTravelHorizontalControl {
             GROUND_CONTROL_NUMERATOR / (DEFAULT_BLOCK_FRICTION * DEFAULT_BLOCK_FRICTION * DEFAULT_BLOCK_FRICTION);
     private static final double AIR_CONTROL = DRY_AIR_TRAVEL_SPEED * INPUT_FRICTION;
     public static final double AIR_FRICTION = 0.91F;
-    private static final double GROUND_FRICTION = groundFriction(DEFAULT_BLOCK_FRICTION);
+    private static final float GROUND_FRICTION = groundFriction(DEFAULT_BLOCK_FRICTION);
+    private static final float SOUL_SAND_NO_SOUL_SPEED_FRICTION_MULTIPLIER = 1.225F;
 
     private static final double SPRINTING_SPEED_ATTRIBUTE_MODIFIER = 0.3D;
     private static final double SPRINT_MOVEMENT_SPEED_MULTIPLIER = 1.0D + SPRINTING_SPEED_ATTRIBUTE_MODIFIER;
@@ -97,11 +98,11 @@ public final class BedrockTravelHorizontalControl {
                 !onGroundTravel,
                 false,
                 false);
-        float control = current.isHorse() && preparedSpeed.dryAirTravelSpeed()
-                ? 1.0F
-                : normalTravelControl(standingSurfaceState, climb, onGroundTravel, preparedSpeed);
+        float travelSpeed = current.isHorse() && preparedSpeed.dryAirTravelSpeed()
+                ? preparedSpeed.inputRadiusSpeed()
+                : normalTravelSpeed(standingSurfaceState, climb, onGroundTravel, preparedSpeed);
         double horizontalInputLimit = scaledInputLimit(
-                preparedSpeed.inputRadiusSpeed() * control,
+                travelSpeed,
                 moveInputScale,
                 sprintSpeedInput && !preparedSpeed.horizontalAttributeSpeed());
         double horizontalFriction = (float) groundOrAirFriction(standingSurfaceState, onGroundTravel)
@@ -109,28 +110,37 @@ public final class BedrockTravelHorizontalControl {
         return new Step(horizontalInputLimit, horizontalFriction);
     }
 
-    private static float normalTravelControl(
+    private static float normalTravelSpeed(
             StandingSurfaceState standingSurfaceState,
             BedrockClimbState climb,
             boolean onGroundTravel,
             BedrockHorizontalSpeedControl.PreparedSpeed preparedSpeed) {
-        double standingBlockFriction = standingSurfaceState.blockFriction();
-        double standingGroundFriction = groundFriction(standingBlockFriction);
-        float standingGroundControl = groundControl(standingBlockFriction);
-        boolean onSoulSand = standingSurfaceState.hasSurface(Surface.SOUL_SAND);
-        return (float)
-                (preparedSpeed.dryAirTravelSpeed()
-                        ? GROUND_CONTROL
-                        : onSoulSand && onGroundTravel
-                                ? BedrockHorizontalSpeedControl.soulSandGroundControl(
-                                        preparedSpeed.soulSpeedEnchantFlagPresent(),
-                                        standingGroundControl,
-                                        standingGroundFriction)
-                                // Powder snow around the actor leaves the block under its feet in control,
-                                // and so does a climbable the actor presses into.
-                                : climb.climbable().horizontalControl() || onGroundTravel
-                                        ? standingGroundControl
-                                        : AIR_CONTROL);
+        float speed = preparedSpeed.inputRadiusSpeed();
+        if (preparedSpeed.dryAirTravelSpeed()) {
+            return speed * (float) GROUND_CONTROL;
+        }
+        double blockFriction = standingSurfaceState.blockFriction();
+        if (onGroundTravel && standingSurfaceState.hasSurface(Surface.SOUL_SAND)) {
+            return groundTravelSpeed(
+                    speed,
+                    preparedSpeed.soulSpeedEnchantFlagPresent()
+                            ? blockFriction
+                            : (float) blockFriction * SOUL_SAND_NO_SOUL_SPEED_FRICTION_MULTIPLIER);
+        }
+        // Powder snow around the actor leaves the block under its feet in control,
+        // and so does a climbable the actor presses into.
+        return climb.climbable().horizontalControl() || onGroundTravel
+                ? groundTravelSpeed(speed, blockFriction)
+                : speed * (float) AIR_CONTROL;
+    }
+
+    /**
+     * The client scales the speed by the cube of the default ground friction over the block's, each step rounded to a
+     * float. In doubles, or scaling three times, the result is a few float steps off on ice and soul sand.
+     */
+    private static float groundTravelSpeed(float speed, double blockFriction) {
+        float ratio = GROUND_FRICTION / groundFriction(blockFriction);
+        return speed * (ratio * ratio * ratio);
     }
 
     static double groundOrAirFriction(StandingSurfaceState standingSurfaceState, boolean onGroundTravel) {
@@ -138,11 +148,11 @@ public final class BedrockTravelHorizontalControl {
     }
 
     /** The friction the client keeps on a block: its block friction times the air friction, a float product. */
-    private static double groundFriction(double blockFriction) {
+    private static float groundFriction(double blockFriction) {
         return (float) blockFriction * (float) AIR_FRICTION;
     }
 
-    public static double waterHorizontalDrag(
+    public static float waterHorizontalDrag(
             BedrockMovementContext context, boolean sprintingWaterDrag, boolean onGround) {
         return BedrockWaterTravelMovement.horizontalDrag(
                 sprintingWaterDrag,
@@ -160,10 +170,6 @@ public final class BedrockTravelHorizontalControl {
     public static float lavaTravelScale(float lavaMovementSpeed) {
 
         return lavaMovementSpeed;
-    }
-
-    private static float groundControl(double blockFriction) {
-        return (float) (GROUND_CONTROL_NUMERATOR / (blockFriction * blockFriction * blockFriction));
     }
 
     public record Step(double horizontalInputLimit, double horizontalFriction) {}

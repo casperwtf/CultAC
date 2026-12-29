@@ -108,7 +108,7 @@ final class BedrockPostMoveVerticalEffects {
                         includeVerticalDrag
                                 ? (input.current().isHorse()
                                         ? BedrockLiquidVerticalMovement.mobWaterDraggedVelocityY(velocity.y())
-                                        : velocity.y() * BedrockWaterTravelMovement.FRICTION)
+                                        : (float) velocity.y() * BedrockWaterTravelMovement.FRICTION)
                                 : velocity.y(),
                         BedrockMath.f(velocity.z() * horizontalFriction)),
                 horizontalFriction);

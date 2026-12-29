@@ -90,7 +90,7 @@ public final class BedrockFrameSystems {
                         ? BedrockFluidMovementSource.NONE
                         : BedrockFluidMovementSourceResolver.fromContext(
                                 facts.context(), input.previousState().physicalFeetPosition().y());
-        velocity = velocity.add(movementSource.appliedDelta());
+        velocity = BedrockMath.addFloats(velocity, movementSource.appliedDelta());
         // The lerp step drops the motion the tick carries in, the current's push with it; input still applies.
         if (input.options().lerpStep()) velocity = Vec3d.ZERO;
         BedrockSwimmingMovement.SwimmingState swimming =

@@ -7,7 +7,6 @@ import ac.cult.cultac.bedrock.prediction.state.BedrockMovementState;
 
 final class BedrockHorizontalSpeedControl {
     private static final float PLAYER_AIR_TRAVEL_SPEED = 0.02F;
-    private static final float SOUL_SAND_NO_SOUL_SPEED_FRICTION_MULTIPLIER = 1.225F;
 
     private BedrockHorizontalSpeedControl() {}
 
@@ -57,17 +56,6 @@ final class BedrockHorizontalSpeedControl {
 
     static float flyingSpeed(double movementAbilityFlySpeed, double horizontalFlySpeedScale) {
         return (float) (movementAbilityFlySpeed * horizontalFlySpeedScale);
-    }
-
-    static float soulSandGroundControl(
-            boolean soulSpeedEnchantFlagPresent, double groundControl, double groundFriction) {
-        if (soulSpeedEnchantFlagPresent) {
-            return (float) groundControl;
-        }
-        float defaultGroundFriction = (float) groundFriction;
-        float soulSandGroundFriction = defaultGroundFriction * SOUL_SAND_NO_SOUL_SPEED_FRICTION_MULTIPLIER;
-        float scale = defaultGroundFriction / soulSandGroundFriction;
-        return (float) groundControl * scale * scale * scale;
     }
 
     record PreparedSpeed(

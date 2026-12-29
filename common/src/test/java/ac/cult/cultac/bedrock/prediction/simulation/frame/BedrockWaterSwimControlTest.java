@@ -76,17 +76,17 @@ public class BedrockWaterSwimControlTest {
 
     @Test
     public void anUpwardLookLiftsASwimmerOnlyWithALiquidBlockAtTheHead() {
-        double lookY = BedrockMath.lookDirectionY(LOOK_UP);
+        float lookY = BedrockMath.lookDirectionY(LOOK_UP);
 
-        assertEquals(0.16D + (lookY - 0.16D) * 0.06D, swim(LOOK_UP, false, false, BedrockHeadBlock.LIQUID), 0.0D);
+        assertEquals(0.16F + (lookY - 0.16F) * 0.06F, swim(LOOK_UP, false, false, BedrockHeadBlock.LIQUID), 0.0D);
         assertEquals(0.0D, swim(LOOK_UP, false, false, BedrockHeadBlock.OTHER), 0.0D);
         assertEquals(0.0D, swim(LOOK_UP, false, false, BedrockHeadBlock.AIR), 0.0D);
     }
 
     @Test
     public void aDownwardLookSinksASwimmerWhateverTheHeadIsIn() {
-        double lookY = BedrockMath.lookDirectionY(LOOK_DOWN);
-        double sinking = 0.16D + (lookY - 0.16D) * 0.085D;
+        float lookY = BedrockMath.lookDirectionY(LOOK_DOWN);
+        float sinking = 0.16F + (lookY - 0.16F) * 0.085F;
 
         assertEquals(sinking, swim(LOOK_DOWN, false, false, BedrockHeadBlock.LIQUID), 0.0D);
         assertEquals(sinking, swim(LOOK_DOWN, false, false, BedrockHeadBlock.OTHER), 0.0D);
@@ -95,8 +95,8 @@ public class BedrockWaterSwimControlTest {
 
     @Test
     public void aFlyingSwimmerLookingUpStopsOnlyWithTheHeadInAirAndNoDescent() {
-        double lookY = BedrockMath.lookDirectionY(LOOK_UP);
-        double lifted = 0.16D + (lookY - 0.16D) * 1.3D;
+        float lookY = BedrockMath.lookDirectionY(LOOK_UP);
+        float lifted = 0.16F + (lookY - 0.16F) * 1.3F;
 
         assertEquals(lifted, swim(LOOK_UP, true, false, BedrockHeadBlock.LIQUID), 0.0D);
         assertEquals(lifted, swim(LOOK_UP, true, false, BedrockHeadBlock.OTHER), 0.0D);

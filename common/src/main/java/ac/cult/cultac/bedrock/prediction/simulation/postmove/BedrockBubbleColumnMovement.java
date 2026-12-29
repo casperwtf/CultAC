@@ -8,12 +8,12 @@ import ac.cult.cultac.bedrock.prediction.world.BubbleColumnState;
 final class BedrockBubbleColumnMovement {
     private BedrockBubbleColumnMovement() {}
 
-    static double velocityY(BubbleColumnState bubbleColumn, double velocityY) {
+    static float velocityY(BubbleColumnState bubbleColumn, float velocityY) {
         for (BubbleColumnLayer layer : bubbleColumn.layers()) {
             boolean above = layer.type() == BubbleColumnLayerType.ABOVE;
             velocityY = layer.dragDown()
-                    ? Math.max(velocityY - 0.03D, above ? -0.9D : -0.3D)
-                    : Math.min(velocityY + (above ? 0.1D : 0.06D), above ? 1.8D : 0.7D);
+                    ? Math.max(velocityY - 0.03F, above ? -0.9F : -0.3F)
+                    : Math.min(velocityY + (above ? 0.1F : 0.06F), above ? 1.8F : 0.7F);
         }
         return velocityY;
     }
