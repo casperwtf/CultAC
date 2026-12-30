@@ -13,7 +13,7 @@ public final class BedrockBubbleColumnMovementTest {
         BubbleColumnState state =
                 new BubbleColumnState(List.of(BubbleColumnLayer.inside(4, false), BubbleColumnLayer.inside(4, true)));
 
-        assertEquals(0.03D, BedrockBubbleColumnMovement.velocityY(state, 0.0D), 1.0E-12D);
+        assertEquals(0.03F, BedrockBubbleColumnMovement.velocityY(state, 0.0F), 1.0E-7F);
     }
 
     @Test
@@ -23,8 +23,8 @@ public final class BedrockBubbleColumnMovementTest {
         BubbleColumnState downward =
                 new BubbleColumnState(List.of(BubbleColumnLayer.inside(4, true), BubbleColumnLayer.above(5, true)));
 
-        assertEquals(0.8D, BedrockBubbleColumnMovement.velocityY(upward, 0.69D), 1.0E-12D);
-        assertEquals(-0.33D, BedrockBubbleColumnMovement.velocityY(downward, -0.29D), 1.0E-12D);
+        assertEquals(0.8F, BedrockBubbleColumnMovement.velocityY(upward, 0.69F), 1.0E-7F);
+        assertEquals(-0.33F, BedrockBubbleColumnMovement.velocityY(downward, -0.29F), 1.0E-7F);
     }
 
     @Test

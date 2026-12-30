@@ -121,7 +121,7 @@ public class BedrockFluidStateResolverTest {
                         BubbleColumnLayer.above(1, true)),
                 resolved.worldState().fluidState().bubbleColumnState().layers());
         Vec3d pushed = BedrockEntityInsideMovement.applyBubbleColumns(resolved, new Vec3d(0.0D, -0.47D, 0.0D));
-        assertEquals(-0.33D, pushed.y(), 1.0E-9D);
+        assertEquals(-0.33F, pushed.y(), 1.0E-7D);
     }
 
     private static boolean bubbleLayersAt(BlockCollisionWorld world, Vec3d feet) {

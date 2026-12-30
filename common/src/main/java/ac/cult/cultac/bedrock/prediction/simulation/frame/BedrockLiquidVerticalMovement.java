@@ -4,7 +4,7 @@ import ac.cult.cultac.bedrock.prediction.geometry.Vec3d;
 import ac.cult.cultac.bedrock.prediction.input.BedrockInputIntent;
 
 public final class BedrockLiquidVerticalMovement {
-    public static final double WATER_GRAVITY = 0.005D;
+    public static final float WATER_GRAVITY = 0.005F;
     public static final double WATER_VERTICAL_IMPULSE = 0.03999999910593033D;
     public static final double LAVA_FRICTION = 0.5D;
     public static final double LAVA_GRAVITY = 0.02D;
@@ -42,7 +42,7 @@ public final class BedrockLiquidVerticalMovement {
         return (float) ((float) velocityY - (float) LAVA_GRAVITY);
     }
 
-    public static double applyWaterGravity(double velocityY) {
-        return velocityY - WATER_GRAVITY;
+    public static float applyWaterGravity(double velocityY) {
+        return (float) velocityY - WATER_GRAVITY;
     }
 }

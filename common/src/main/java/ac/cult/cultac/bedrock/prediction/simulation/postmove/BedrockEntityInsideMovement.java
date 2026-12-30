@@ -38,7 +38,7 @@ public final class BedrockEntityInsideMovement {
         return new Vec3d(
                 velocity.x(),
                 BedrockBubbleColumnMovement.velocityY(
-                        postMoveContext.worldState().fluidState().bubbleColumnState(), velocity.y()),
+                        postMoveContext.worldState().fluidState().bubbleColumnState(), (float) velocity.y()),
                 velocity.z());
     }
 }

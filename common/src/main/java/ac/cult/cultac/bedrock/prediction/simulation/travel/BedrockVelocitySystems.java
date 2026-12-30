@@ -11,6 +11,8 @@ import ac.cult.cultac.bedrock.prediction.simulation.frame.BedrockTravelBranch;
 import ac.cult.cultac.bedrock.prediction.simulation.frame.BedrockTravelInputControl;
 
 public final class BedrockVelocitySystems {
+    private static final float STOPPED_AXIS = Math.ulp(1.0F);
+
     private BedrockVelocitySystems() {}
 
     public static BedrockTravelPlan plan(BedrockFrameState frame) {
@@ -70,6 +72,14 @@ public final class BedrockVelocitySystems {
         return plan(frame, velocity, horizontal, frame.mobJump().lavaSwimUpApplied());
     }
 
+    /** On the ground and in the air, but not in a liquid, the last move this short on an axis stops it. */
+    private static Vec3d withoutStoppedAxes(Vec3d velocity) {
+        return new Vec3d(
+                Math.abs(velocity.x()) <= STOPPED_AXIS ? 0.0D : velocity.x(),
+                velocity.y(),
+                Math.abs(velocity.z()) <= STOPPED_AXIS ? 0.0D : velocity.z());
+    }
+
     private static BedrockTravelPlan plan(
             BedrockFrameState frame,
             Vec3d velocity,
@@ -77,8 +87,10 @@ public final class BedrockVelocitySystems {
             boolean lavaSwimUpApplied) {
         BedrockTravelMoveVector.Step move = BedrockTravelMoveVector.resolve(
                 velocity, frame.frameFacts().climb(), frame.branch().glidingTravel());
-        BedrockResolvedMove resolvedMove = new BedrockResolvedMove(
-                lavaSwimUpApplied, BedrockTravelMoveRequest.clampedMove(move.move()), move.collisionInputVelocity());
+        Vec3d carried = move.collisionInputVelocity();
+        if (frame.branch().defaultMoveSystems()) carried = withoutStoppedAxes(carried);
+        BedrockResolvedMove resolvedMove =
+                new BedrockResolvedMove(lavaSwimUpApplied, BedrockTravelMoveRequest.clampedMove(move.move()), carried);
         BedrockMoveRequest request = new BedrockMoveRequest(
                 resolvedMove,
                 BedrockTravelMoveRequest.requestedPosition(frame.input().previousState(), resolvedMove.move()));

@@ -31,7 +31,7 @@ import org.junit.Test;
 /** The ground jump launches and arms its cooldown on the same tick, and only on an on-foot tick. */
 public final class BedrockGroundJumpTickTest {
     private static final Vec3d FEET = new Vec3d(0.5D, 64.0D, 0.5D);
-    private static final Vec3d RESTING = new Vec3d(0.0D, -0.0784D, 0.0D);
+    private static final Vec3d RESTING = new Vec3d(0.0D, -0.0784F, 0.0D);
     private static final double JUMP = 0.42F;
     // The client's position is a float: 64 + 0.42 lands on this value.
     private static final double LAUNCHED_Y = 64.41999816894531D;
@@ -169,7 +169,7 @@ public final class BedrockGroundJumpTickTest {
         var teleport = tick(airborne, BedrockInputFrame.idle(1L), BedrockMobJumpComponentState.DEFAULT, true, water);
 
         assertEquals(FEET, teleport.movementResult().predictedPosition());
-        assertEquals(new Vec3d(0.0D, 0.0D, 0.014D), teleport.movementResult().predictedVelocity());
+        assertEquals(new Vec3d(0.0D, 0.0D, 0.014F), teleport.movementResult().predictedVelocity());
     }
 
     private static BedrockMovementState airborne() {
